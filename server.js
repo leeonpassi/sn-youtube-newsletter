@@ -1,3 +1,4 @@
+import {edit,normalize} from './src/services/editor.js';
 import express from 'express';
 
 import dotenv from 'dotenv';
@@ -18,7 +19,11 @@ const PORT = process.env.PORT || 3000;
 
 // Middleware
 
-app.use(express.json());
+app.use(express.json({limit:'1mb'}));
+app.post(['/api/generate-newsletter','/api/generate-kb'],(req,res,next)=>{
+  if (!req.body || !normalize(req.body)) return res.status(400).json({error:'Invalid category or video metadata'});
+  next();
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Initialize services
@@ -146,12 +151,13 @@ app.post('/api/generate-newsletter', async (req, res) => {
       return res.status(400).json({ error: 'Videos array is required' });
     }
 
+    const editorial = req.body.ai === true ? await edit(videos) : null;
     const newsletterTitle = title || newsletterGenerator.generateTitle(category);
     const params = {
       title: newsletterTitle,
       videos,
       category,
-      introduction
+      introduction: [introduction, editorial?.lead].filter(Boolean).join('\n\n')
     };
 
     const timestamp = Date.now();
@@ -170,6 +176,7 @@ app.post('/api/generate-newsletter', async (req, res) => {
 
     res.json({
       success: true,
+      editorial: editorial?.audit,
       videoCount: videos.length,
       files: {
         html: htmlFile,
@@ -216,7 +223,7 @@ app.use((err, req, res, next) => {
 });
 
 // Start server
-app.listen(PORT, '127.0.0.1', () => {
+export const server = app.listen(PORT, '127.0.0.1', () => {
   console.log('\n╔════════════════════════════════════════════════════════════╗');
   console.log('║   ServiceNow YouTube Newsletter - Web Interface           ║');
   console.log('╚════════════════════════════════════════════════════════════╝\n');

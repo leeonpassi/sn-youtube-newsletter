@@ -249,7 +249,7 @@ function displayVideos(videos) {
     const publishDate = new Date(video.publishedAt).toLocaleDateString();
 
     card.innerHTML = `
-      <img src="${video.thumbnailUrl}" alt="${escapeHtml(video.title)}" class="video-thumbnail" />
+      <img src="${escapeHtml(video.thumbnailUrl)}" alt="${escapeHtml(video.title)}" class="video-thumbnail" />
       <div class="video-info">
         <h3 class="video-title">${escapeHtml(video.title)}</h3>
         <div class="video-meta">
@@ -257,7 +257,7 @@ function displayVideos(videos) {
           <span>👁️ ${formatNumber(video.viewCount)}</span>
         </div>
         <p class="video-description">${escapeHtml(video.description.substring(0, 150))}...</p>
-        <a href="${video.url}" target="_blank" class="video-link">Watch on YouTube →</a>
+        <a href="${escapeHtml(video.url)}" target="_blank" class="video-link">Watch on YouTube →</a>
       </div>
     `;
 
@@ -301,6 +301,7 @@ async function generateOutput(type) {
       });
 
       const kbData = await kbResponse.json();
+      if (!kbData.success) throw Error('KB generation failed');
       if (kbData.success) {
         results.push({
           type: 'KB Articles',
@@ -320,14 +321,16 @@ async function generateOutput(type) {
           category,
           title: elements.newsletterTitle.value,
           introduction: elements.introduction.value,
+          ai: document.getElementById("aiMode").checked,
           enhanced
         })
       });
 
       const newsletterData = await newsletterResponse.json();
+      if (!newsletterData.success) throw Error('Newsletter generation failed');
       if (newsletterData.success) {
         results.push({
-          type: 'Newsletter',
+          type: newsletterData.editorial ? 'Newsletter · '+escapeHtml(newsletterData.editorial.mode) : 'Newsletter',
           count: newsletterData.videoCount,
           files: newsletterData.files
         });
@@ -360,7 +363,7 @@ function displayOutput(results) {
     let filesHTML = '';
     for (const [format, path] of Object.entries(result.files)) {
       filesHTML += `<p><strong>${format.toUpperCase()}:</strong></p>`;
-      filesHTML += `<div class="file-path">${path}</div>`;
+      filesHTML += `<div class="file-path">${escapeHtml(path)}</div>`;
     }
 
     outputDiv.innerHTML = `

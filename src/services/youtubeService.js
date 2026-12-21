@@ -16,19 +16,22 @@ class YouTubeService {
   async fetchVideos(maxResults = 50, order = 'date') {
     try {
       const response = await axios.get(`${this.baseURL}/search`, {
+        timeout: 10000, maxRedirects: 0,
         params: {
           key: this.apiKey,
           channelId: this.channelId,
           part: 'snippet',
           order: order,
-          maxResults: maxResults,
+          maxResults: Math.min(50, Math.max(1, Number(maxResults) || 50)),
           type: 'video'
         }
       });
 
       // Fetch additional video details (statistics, duration)
       const videoIds = response.data.items.map(item => item.id.videoId).join(',');
+      if (!videoIds) return [];
       const detailsResponse = await axios.get(`${this.baseURL}/videos`, {
+        timeout: 10000, maxRedirects: 0,
         params: {
           key: this.apiKey,
           id: videoIds,

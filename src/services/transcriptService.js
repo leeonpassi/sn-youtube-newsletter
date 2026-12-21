@@ -249,7 +249,7 @@ class TranscriptService {
   <div class="video-meta">
     <span>📅 ${new Date(summary.publishedAt).toLocaleDateString()}</span>
     <span>👁️ ${summary.views.toLocaleString()} views</span>
-    ${summary.duration ? `<span>⏱️ ${summary.duration}</span>` : ''}
+    ${summary.duration ? `<span>⏱️ ${this.escapeHtml(String(summary.duration))}</span>` : ''}
   </div>
 
   ${summary.overview ? `
