@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ServiceNow YouTube Newsletter Generator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1>📺 ServiceNow YouTube Newsletter</h1>
+      <p class="subtitle">Curate content from ServiceNow Community and generate KB articles & newsletters</p>
+      <div id="apiStatus" class="api-status"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Step 1: Fetch Videos -->
+      <section class="card">
+        <div class="card-header">
+          <h2>1️⃣ Fetch Videos</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="maxVideos">Maximum Videos to Fetch:</label>
+            <input type="number" id="maxVideos" value="50" min="1" max="50" />
+          </div>
+          <button id="fetchBtn" class="btn btn-primary">
+            <span class="btn-icon">🔄</span> Fetch Videos
+          </button>
+          <div id="fetchStatus" class="status-message"></div>
+        </div>
+      </section>
+
+      <!-- Step 2: Filter Videos -->
+      <section class="card" id="filterSection" style="display: none;">
+        <div class="card-header">
+          <h2>2️⃣ Filter Videos</h2>
+          <span class="video-count" id="totalVideosCount">0 videos fetched</span>
+        </div>
+        <div class="card-body">
+          <!-- Categories -->
+          <div class="form-group">
+            <label>Categories (select multiple):</label>
+            <div id="categoriesContainer" class="categories-grid"></div>
+          </div>
+
+          <!-- Keywords -->
+          <div class="form-group">
+            <label for="keywords">Custom Keywords (comma-separated):</label>
+            <input type="text" id="keywords" placeholder="e.g., automation, workflow, integration" />
+          </div>
+
+          <!-- Date Range -->
+          <div class="form-row">
+            <div class="form-group">
+              <label for="daysBack">Days Back:</label>
+              <input type="number" id="daysBack" placeholder="e.g., 30" min="1" />
+            </div>
+            <div class="form-group">
+              <label for="minViews">Minimum Views:</label>
+              <input type="number" id="minViews" placeholder="e.g., 100" min="0" />
+            </div>
+          </div>
+
+          <button id="filterBtn" class="btn btn-primary">
+            <span class="btn-icon">🔍</span> Apply Filters
+          </button>
+          <button id="clearFiltersBtn" class="btn btn-secondary">Clear Filters</button>
+          <div id="filterStatus" class="status-message"></div>
+        </div>
+      </section>
+
+      <!-- Step 3: Video Results -->
+      <section class="card" id="resultsSection" style="display: none;">
+        <div class="card-header">
+          <h2>3️⃣ Video Results</h2>
+          <span class="video-count" id="filteredVideosCount">0 videos</span>
+        </div>
+        <div class="card-body">
+          <div id="videosList" class="videos-list"></div>
+        </div>
+      </section>
+
+      <!-- Step 4: Generate Output -->
+      <section class="card" id="generateSection" style="display: none;">
+        <div class="card-header">
+          <h2>4️⃣ Generate Output</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="categoryName">Category Name:</label>
+            <input type="text" id="categoryName" value="General" />
+          </div>
+
+          <div class="form-group">
+            <label for="newsletterTitle">Newsletter Title (optional):</label>
+            <input type="text" id="newsletterTitle" placeholder="Auto-generated if left empty" />
+          </div>
+
+          <div class="form-group">
+            <label for="introduction">Introduction (optional):</label>
+            <textarea id="introduction" rows="3" placeholder="Welcome message for the newsletter..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="enhancedMode" checked />
+              Enhanced Mode (includes summaries, key points, chapters)
+            </label>
+          </div>
+
+          <div class="button-group">
+            <button id="generateKBBtn" class="btn btn-success">
+              <span class="btn-icon">📝</span> Generate KB Articles
+            </button>
+            <button id="generateNewsletterBtn" class="btn btn-success">
+              <span class="btn-icon">📰</span> Generate Newsletter
+            </button>
+            <button id="generateBothBtn" class="btn btn-primary">
+              <span class="btn-icon">✨</span> Generate Both
+            </button>
+          </div>
+
+          <div id="generateStatus" class="status-message"></div>
+        </div>
+      </section>
+
+      <!-- Output Section -->
+      <section class="card" id="outputSection" style="display: none;">
+        <div class="card-header">
+          <h2>✅ Generated Files</h2>
+        </div>
+        <div class="card-body">
+          <div id="outputFiles" class="output-files"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>ServiceNow YouTube Newsletter Generator | Powered by YouTube Data API v3</p>
+    </footer>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+    <div class="spinner"></div>
+    <p id="loadingText">Processing...</p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
